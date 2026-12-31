@@ -134,7 +134,7 @@ class OtbrApp extends ScopedElementsMixin(LitElement) {
             is-pseudo
             ?is-active=${page === this._page}
             aria-current=${page === this._page ? 'page' : 'false'}
-            @click=${() => this.#open(page)}
+            @plain-left-click=${() => this.#open(page)}
           >${page}</ring-link>`)}
         </ring-header>
         <main>
