@@ -1,0 +1,149 @@
+import {css} from 'lit';
+
+import {font} from '../global/global.css.js';
+
+export const styles = css`
+  :host([hidden]) {
+    display: none;
+  }
+
+  /* The page's theme around the popup box (see Popup#getPopupTheme): no box of its own */
+  .themeWrapper,
+  .themeWrapper::part(root) {
+    display: contents;
+  }
+
+  .popup {
+    ${font}
+
+    position: fixed;
+    z-index: var(--ring-overlay-z-index);
+    top: -100vh;
+    left: -100vw;
+
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    border: 1px solid var(--ring-popup-border-color);
+    border-radius: var(--ring-border-radius);
+
+    background-color: var(--ring-popup-background-color);
+    box-shadow: var(--ring-popup-shadow);
+  }
+
+  /*
+   * The popup is a popover in the top layer: undo the UA [popover] styles that a portaled <div> does not have,
+   * and the text styles it would inherit from its anchor rather than from <body>
+   */
+  .popup[popover] {
+    right: auto;
+    bottom: auto;
+
+    width: auto;
+    height: auto;
+    padding: 0;
+
+    text-align: start;
+    text-indent: 0;
+    letter-spacing: normal;
+    word-spacing: normal;
+    white-space: normal;
+    text-transform: none;
+
+    color: inherit;
+
+    font-weight: normal;
+    font-style: normal;
+  }
+
+  .cssAnchoredPopup {
+    --ring-popup-offset: 0;
+
+    top: unset;
+    left: unset;
+
+    max-height: 100%;
+
+    margin: 0;
+  }
+
+  @position-try --bottom-right {
+    position-area: block-end span-inline-end;
+    margin-block-start: var(--ring-popup-offset);
+  }
+
+  @position-try --bottom-left {
+    position-area: block-end span-inline-start;
+    margin-block-start: var(--ring-popup-offset);
+  }
+
+  @position-try --bottom-center {
+    position-area: block-end center;
+    margin-block-start: var(--ring-popup-offset);
+  }
+
+  @position-try --top-center {
+    position-area: block-start center;
+    margin-block-end: var(--ring-popup-offset);
+  }
+
+  @position-try --top-right {
+    position-area: block-start span-inline-end;
+    margin-block-end: var(--ring-popup-offset);
+  }
+
+  @position-try --top-left {
+    position-area: block-start span-inline-start;
+    margin-block-end: var(--ring-popup-offset);
+  }
+
+  @position-try --right-center {
+    position-area: center inline-end;
+    margin-inline-start: var(--ring-popup-offset);
+  }
+
+  @position-try --right-top {
+    position-area: span-block-start inline-end;
+    margin-inline-start: var(--ring-popup-offset);
+  }
+
+  @position-try --right-bottom {
+    position-area: span-block-end inline-end;
+    margin-inline-start: var(--ring-popup-offset);
+  }
+
+  @position-try --left-center {
+    position-area: center inline-start;
+    margin-inline-end: var(--ring-popup-offset);
+  }
+
+  @position-try --left-top {
+    position-area: span-block-start inline-start;
+    margin-inline-end: var(--ring-popup-offset);
+  }
+
+  @position-try --left-bottom {
+    position-area: span-block-end inline-start;
+    margin-inline-end: var(--ring-popup-offset);
+  }
+
+
+  .largeBorderRadius {
+    border-radius: var(--ring-border-radius-large);
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .showing {
+    opacity: 0;
+  }
+
+  .attached {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+`;

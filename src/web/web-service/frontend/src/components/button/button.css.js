@@ -1,0 +1,506 @@
+import {css} from 'lit';
+
+// The declarations of .flat and .whiteText, which .primaryBlock, .success, .error, .secondary and .ghost compose.
+export const flat = css`
+  --ring-button-default-border-color: transparent;
+  --ring-button-hover-border-color: transparent;
+  --ring-button-pressed-border-color: transparent;
+  --ring-button-active-border-color: transparent;
+  --ring-button-disabled-border-color: transparent;
+`;
+
+export const whiteText = css`
+  --ring-button-text-color: var(--ring-white-text-color);
+  --ring-button-disabled-text-color: var(--ring-button-white-text-disabled-color);
+  --ring-button-loader-components: var(--ring-white-text-components);
+`;
+
+// button.css: the <button>/<a> inside <ring-button>. Icons are <ring-icon> elements with the .icon, .iconRight
+// and .dropdownIcon classes; .glyph is their glyph part. The tokens block is in button-tokens.css.js.
+export const styles = css`
+  :host {
+    display: inline-block;
+  }
+
+  :host([hidden]) {
+    display: none;
+  }
+
+  .heightS {
+    --ring-button-height: calc(var(--ring-unit) * 3);
+    --ring-button-padding-block: calc(var(--ring-unit) * 0.5);
+    --ring-button-font-size: var(--ring-font-size-smaller);
+    --ring-button-line-height: var(--ring-line-height-lowest);
+  }
+
+  .heightM {
+    --ring-button-height: calc(var(--ring-unit) * 3.5);
+    --ring-button-padding-block: calc(var(--ring-unit) * 0.5);
+    --ring-button-font-size: var(--ring-font-size);
+    --ring-button-line-height: var(--ring-line-height);
+  }
+
+  .heightL {
+    --ring-button-height: calc(var(--ring-unit) * 4);
+    --ring-button-padding-block: calc(var(--ring-unit) * 0.75);
+    --ring-button-font-size: var(--ring-font-size);
+    --ring-button-line-height: var(--ring-line-height);
+  }
+
+  .button {
+    --ring-button-default-background-color: transparent;
+    --ring-button-background-color: var(--ring-button-default-background-color);
+    --ring-button-hover-background-color: var(--ring-content-background-color);
+    --ring-button-pressed-background-color: var(--ring-hover-background-color);
+    --ring-button-active-background-color: var(--ring-main-container-light-color);
+    --ring-button-active-hover-background-color: var(--ring-hover-background-color);
+    --ring-button-active-pressed-background-color: var(--ring-selected-background-color);
+    --ring-button-disabled-background-color: var(--ring-button-default-background-color);
+
+    box-sizing: border-box;
+    margin: 0;
+
+    cursor: pointer;
+    transition:
+      color var(--ring-ease),
+      background-color var(--ring-ease),
+      box-shadow var(--ring-ease);
+    white-space: nowrap;
+    text-decoration: none;
+
+    color: var(--ring-button-text-color);
+
+    border: 0;
+    border-radius: var(--ring-button-border-radius-left) var(--ring-button-border-radius-right)
+      var(--ring-button-border-radius-right) var(--ring-button-border-radius-left);
+    outline: 0;
+
+    background-color: var(--ring-button-background-color);
+
+    font-family: var(--ring-font-family), sans-serif;
+
+    &:hover,
+    &:active,
+    &:focus-visible {
+      transition: none;
+    }
+
+    &::-moz-focus-inner {
+      padding: 0;
+
+      border: 0;
+      outline: 0;
+    }
+  }
+
+  .block {
+    --ring-button-default-background-color: var(--ring-content-background-color);
+    --ring-button-default-border-color: var(--ring-borders-color);
+    --ring-button-border-color: var(--ring-button-default-border-color);
+    --ring-button-hover-border-color: var(--ring-border-accent-color);
+    --ring-button-pressed-border-color: var(--ring-border-accent-color);
+    --ring-button-active-border-color: var(--ring-main-color);
+    --ring-button-disabled-border-color: var(--ring-border-disabled-color);
+    --ring-button-text-color: var(--ring-text-color);
+    --ring-button-padding-inline: calc(var(--ring-unit) * 2);
+
+    display: inline-block;
+
+    height: var(--ring-button-height);
+    padding: var(--ring-button-padding-block) var(--ring-button-padding-inline);
+
+    box-shadow: var(--ring-button-shadow) var(--ring-button-border-color);
+
+    font-size: var(--ring-button-font-size);
+    line-height: var(--ring-button-line-height);
+
+    &:hover {
+      --ring-button-background-color: var(--ring-button-hover-background-color);
+      --ring-button-border-color: var(--ring-button-hover-border-color);
+    }
+
+    &:active {
+      --ring-button-background-color: var(--ring-button-pressed-background-color);
+      --ring-button-border-color: var(--ring-button-pressed-border-color);
+    }
+
+    &:focus-visible {
+      box-shadow:
+        var(--ring-button-shadow) var(--ring-button-focus-border-color),
+        0 0 0 1px var(--ring-button-focus-border-color);
+    }
+
+    &.heightS {
+      --ring-button-icon-line-height: calc(var(--ring-unit) * 1.5);
+    }
+  }
+
+  .transparent {
+    --ring-button-default-background-color: transparent;
+
+    &.disabled {
+      --ring-button-disabled-border-color: var(--ring-button-default-border-color);
+    }
+
+    &:hover,
+    &:active,
+    &.active {
+      background-color: transparent;
+    }
+  }
+
+  .inline {
+    --ring-button-text-color: var(--ring-link-color);
+    --ring-button-background-color: transparent;
+
+    display: inline;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: inherit;
+    line-height: inherit;
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--ring-button-focus-border-color);
+    }
+  }
+
+  .icon {
+    margin-right: calc(var(--ring-unit) * 0.5);
+
+    line-height: var(--ring-button-icon-line-height);
+  }
+
+  .iconRight {
+    margin-left: calc(var(--ring-unit) * 0.5);
+
+    line-height: var(--ring-button-icon-line-height);
+  }
+
+  .block .icon,
+  .block .iconRight {
+    margin-top: -1px;
+  }
+
+  .withNormalIcon {
+    --ring-button-text-color: var(--ring-secondary-color);
+  }
+
+  .inline {
+    &:hover,
+    &:active,
+    &.active {
+      --ring-button-text-color: var(--ring-link-hover-color);
+    }
+  }
+
+  .active {
+    --ring-button-disabled-background-color: var(--ring-main-container-light-color);
+    --ring-button-disabled-border-color: var(--ring-border-hover-color);
+
+    transition: none;
+  }
+
+  .active.block {
+    --ring-button-background-color: var(--ring-button-active-background-color);
+    --ring-button-border-color: var(--ring-button-active-border-color);
+  }
+
+  .active:hover {
+    --ring-button-active-background-color: var(--ring-button-active-hover-background-color);
+  }
+
+  .active:active {
+    --ring-button-active-background-color: var(--ring-button-active-pressed-background-color);
+  }
+
+  .disabled {
+    cursor: auto;
+
+    color: var(--ring-button-disabled-text-color);
+    background-color: var(--ring-button-disabled-background-color);
+    box-shadow: var(--ring-button-shadow) var(--ring-button-disabled-border-color);
+  }
+
+  .danger {
+    --ring-button-pressed-background-color: var(--ring-button-danger-active-color);
+    --ring-button-active-background-color: var(--ring-button-danger-active-color);
+    --ring-button-active-hover-background-color: var(--ring-button-danger-active-color);
+    --ring-button-active-pressed-background-color: var(--ring-button-danger-active-color);
+    --ring-button-focus-border-color: var(--ring-removed-background-color);
+    --ring-button-hover-border-color: var(--ring-button-danger-hover-color);
+    --ring-button-pressed-border-color: var(--ring-button-danger-hover-color);
+    --ring-button-active-border-color: var(--ring-button-danger-hover-color);
+    --ring-button-text-color: var(--ring-error-color);
+    --ring-button-disabled-text-color: var(--ring-removed-background-color);
+    --ring-button-loader-components: var(--ring-main-error-components);
+  }
+
+  .flat {
+    ${flat}
+  }
+
+  .whiteText {
+    ${whiteText}
+  }
+
+  .primaryBlock {
+    ${flat}
+    ${whiteText}
+
+    --ring-button-default-background-color: var(--ring-button-primary-background-color);
+    --ring-button-hover-background-color: var(--ring-main-hover-color);
+    --ring-button-pressed-background-color: var(--ring-button-primary-background-color);
+    --ring-button-active-background-color: var(--ring-button-primary-background-color);
+    --ring-button-active-hover-background-color: var(--ring-main-hover-color);
+    --ring-button-active-pressed-background-color: var(--ring-button-primary-background-color);
+    --ring-button-disabled-background-color: var(--ring-border-hover-color);
+    --ring-button-pressed-border-color: var(--ring-button-primary-border-color);
+    --ring-button-active-border-color: var(--ring-button-primary-border-color);
+
+  }
+
+  .success {
+    ${flat}
+    ${whiteText}
+
+    --ring-button-default-background-color: var(--ring-main-success-color);
+    --ring-button-hover-background-color: var(--ring-main-success-hover-color);
+    --ring-button-pressed-background-color: var(--ring-main-success-hover-color);
+    --ring-button-active-background-color: var(--ring-main-success-hover-color);
+    --ring-button-active-hover-background-color: var(--ring-main-success-hover-color);
+    --ring-button-active-pressed-background-color: var(--ring-main-success-hover-color);
+    --ring-button-disabled-background-color: var(--ring-added-background-color);
+    --ring-button-focus-border-color: var(--ring-border-hover-success-color);
+    --ring-button-pressed-border-color: var(--ring-success-color);
+    --ring-button-active-border-color: var(--ring-success-color);
+
+  }
+
+  .error {
+    ${flat}
+    ${whiteText}
+
+    --ring-button-default-background-color: var(--ring-main-error-color);
+    --ring-button-hover-background-color: var(--ring-main-error-hover-color);
+    --ring-button-pressed-background-color: var(--ring-main-error-hover-color);
+    --ring-button-active-background-color: var(--ring-main-error-hover-color);
+    --ring-button-active-hover-background-color: var(--ring-main-error-hover-color);
+    --ring-button-active-pressed-background-color: var(--ring-main-error-hover-color);
+    --ring-button-disabled-background-color: var(--ring-removed-background-color);
+    --ring-button-focus-border-color: var(--ring-border-hover-error-color);
+    --ring-button-pressed-border-color: var(--ring-error-color);
+    --ring-button-active-border-color: var(--ring-error-color);
+
+  }
+
+  .secondary {
+    ${flat}
+
+    --ring-button-default-background-color: var(--ring-tag-background-color);
+    --ring-button-hover-background-color: var(--ring-tag-hover-background-color);
+    --ring-button-disabled-background-color: var(--ring-disabled-background-color);
+    --ring-button-loader-components: var(--ring-secondary-components);
+
+  }
+
+  .ghost {
+    ${flat}
+
+    --ring-button-default-background-color: transparent;
+    --ring-button-hover-background-color: var(--ring-tag-hover-background-color);
+    --ring-button-text-color: var(--ring-secondary-color);
+
+    &:hover,
+    &:active,
+    &.active {
+      --ring-button-text-color: var(--ring-text-color);
+    }
+
+    &.inline {
+      &:hover {
+        --ring-button-background-color: var(--ring-tag-background-color);
+      }
+
+      &:active {
+        --ring-button-background-color: var(--ring-button-pressed-background-color);
+      }
+
+      &.active {
+        --ring-button-background-color: var(--ring-button-active-background-color);
+      }
+    }
+
+    &.block {
+      --ring-button-loader-components: var(--ring-secondary-components);
+    }
+  }
+
+  .iconOnly {
+    &.inline {
+      line-height: var(--ring-button-icon-line-height);
+    }
+
+    &.heightS {
+      --ring-button-padding-block: calc(var(--ring-unit) * 0.75);
+      --ring-button-padding-inline: calc(var(--ring-unit) * 0.75);
+    }
+
+    &.heightM {
+      --ring-button-padding-block: calc(var(--ring-unit) * 0.75);
+      --ring-button-padding-inline: calc(var(--ring-unit) * 0.75);
+    }
+
+    &.heightL {
+      --ring-button-padding-block: var(--ring-unit);
+      --ring-button-padding-inline: var(--ring-unit);
+    }
+
+    & .icon {
+      margin-right: 0;
+    }
+
+    & .iconRight {
+      margin-left: 0;
+    }
+
+    &.block {
+      vertical-align: -2px;
+
+      & .icon {
+        vertical-align: 2px;
+      }
+    }
+  }
+
+  .loader {
+    position: relative;
+    z-index: 0;
+
+    cursor: auto;
+
+    background-color: var(--ring-button-default-background-color);
+  }
+
+  .loader.block {
+    box-shadow: var(--ring-button-shadow) var(--ring-button-default-border-color);
+  }
+
+  .loader.inline {
+    animation-name: text-loading;
+    animation-duration: 1200ms;
+    animation-iteration-count: infinite;
+  }
+
+  .loaderBackground {
+    position: absolute;
+    z-index: -1;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+
+    overflow: hidden;
+
+    border-top-left-radius: max(0px, calc(var(--ring-button-border-radius-left) - 1px));
+    border-top-right-radius: max(0px, calc(var(--ring-button-border-radius-right) - 1px));
+    border-bottom-right-radius: max(0px, calc(var(--ring-button-border-radius-right) - 1px));
+    border-bottom-left-radius: max(0px, calc(var(--ring-button-border-radius-left) - 1px));
+    background-color: var(--ring-button-default-background-color);
+
+    &::before {
+      display: block;
+
+      width: calc(100% + var(--ring-button-loader-width));
+      height: 100%;
+
+      content: '';
+      animation: progress 1s linear infinite;
+
+      background-image: linear-gradient(to right,
+      transparent,
+      rgba(var(--ring-button-loader-components), 0.4) 40%,
+      transparent 80%);
+
+      background-repeat: repeat;
+      background-size: var(--ring-button-loader-width);
+    }
+  }
+
+  .flat .loaderBackground,
+  .primaryBlock .loaderBackground,
+  .success .loaderBackground,
+  .error .loaderBackground,
+  .secondary .loaderBackground,
+  .ghost .loaderBackground {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    border-top-left-radius: var(--ring-button-border-radius-left);
+    border-top-right-radius: var(--ring-button-border-radius-right);
+    border-bottom-right-radius: var(--ring-button-border-radius-right);
+    border-bottom-left-radius: var(--ring-button-border-radius-left);
+  }
+
+  .delayed::after {
+    content: '…';
+  }
+
+  .short {
+    --ring-button-padding-inline: 0;
+
+    width: calc(var(--ring-unit) * 4);
+  }
+
+  .dropdownIcon {
+    .block & {
+      margin-top: -1px;
+      margin-right: calc(var(--ring-unit) * -0.5);
+      margin-left: 2px;
+    }
+
+    .inline &::part(glyph) {
+      vertical-align: -2px;
+    }
+
+    line-height: var(--ring-button-icon-line-height);
+  }
+
+  @keyframes progress {
+    from {
+      transform: translateX(-64px); /* must be in Sync with loaderWidth, but CSS var doesn't work due to RG-2438 */
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes text-loading {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* Not in Ring UI: a finger needs more room than a mouse pointer, at least 44px */
+  @media (pointer: coarse) {
+    .button:not(.inline) {
+      min-width: 44px;
+    }
+
+    .heightS:not(.inline),
+    .heightM:not(.inline),
+    .heightL:not(.inline) {
+      --ring-button-height: 44px;
+      --ring-button-padding-block: calc((44px - var(--ring-button-line-height)) / 2);
+    }
+
+    .iconOnly:not(.inline):is(.heightS, .heightM, .heightL) {
+      --ring-button-padding-block: 14px;
+      --ring-button-padding-inline: 14px;
+    }
+  }
+`;

@@ -145,6 +145,8 @@ EOF
 
     # web dependencies
     without WEB_GUI || command -v npm || sudo apt-get install --no-install-recommends -y nodejs npm
+    # The npm of Ubuntu 18.04 (3.5) cannot unpack all packages of the frontend. npm 6 is the last for its Node.js 8.
+    without WEB_GUI || [[ "$(npm --version | cut -d. -f1)" -ge 6 ]] || sudo npm install -g npm@6
 
     # firewall — ipset for the legacy shell firewall (default); libnftnl + libmnl
     # for the opt-in in-process nftables backend (-DOTBR_NFTABLES=ON).

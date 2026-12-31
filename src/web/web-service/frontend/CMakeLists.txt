@@ -26,40 +26,29 @@
 #  POSSIBILITY OF SUCH DAMAGE.
 #
 
-set(NPM_CSS_DEPENDENCIES
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular-material/angular-material.min.css
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/material-design-lite/material.min.css
-)
-set(NPM_JS_DEPENDENCIES
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular-animate/angular-animate.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular-aria/angular-aria.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular-material/angular-material.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular-messages/angular-messages.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/angular/angular.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/d3/d3.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/material-design-lite/material.min.js
-    ${CMAKE_CURRENT_BINARY_DIR}/node_modules/qrcode-generator/dist/qrcode.js
-)
+file(GLOB_RECURSE OTBR_WEB_FRONTEND_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*)
 
 add_custom_target(otbr-web-frontend
-    DEPENDS ${NPM_CSS_DEPENDENCIES} ${NPM_JS_DEPENDENCIES})
+    DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/dist/otbr-app.js)
 
-add_custom_command(OUTPUT ${NPM_CSS_DEPENDENCIES} ${NPM_JS_DEPENDENCIES}
+# The bundler is a native binary that npm installs. It runs without its Node.js wrapper and install script, which need
+# a newer Node.js than some supported distributions have.
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/dist/otbr-app.js
     COMMAND cp ${CMAKE_CURRENT_SOURCE_DIR}/package.json .
     COMMAND cp ${CMAKE_CURRENT_SOURCE_DIR}/package-lock.json .
-    COMMAND npm install
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/src src
+    COMMAND npm install --ignore-scripts
+    COMMAND npm run build
     DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/package.json
-        ${CMAKE_CURRENT_SOURCE_DIR}/package-lock.json)
+        ${CMAKE_CURRENT_SOURCE_DIR}/package-lock.json
+        ${OTBR_WEB_FRONTEND_SOURCES})
 
-install(FILES index.html join.dialog.html
+install(FILES
+    index.html
+    ${CMAKE_CURRENT_BINARY_DIR}/dist/otbr-app.js
+    ${CMAKE_CURRENT_BINARY_DIR}/dist/otbr-app.js.LEGAL.txt
     DESTINATION ${OTBR_WEB_DATADIR}/frontend)
 
 install(DIRECTORY res
     DESTINATION ${OTBR_WEB_DATADIR}/frontend)
-
-install(FILES ${NPM_JS_DEPENDENCIES}
-    DESTINATION ${OTBR_WEB_DATADIR}/frontend/res/js)
-
-install(FILES ${NPM_CSS_DEPENDENCIES}
-    DESTINATION ${OTBR_WEB_DATADIR}/frontend/res/css)

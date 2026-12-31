@@ -1,21 +1,28 @@
 {
   "name": "otbr-web",
   "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "description": "OpenThread Border Router Web GUI",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node_modules/@esbuild/*/bin/esbuild src/otbr-app.js --bundle --minify --format=esm --legal-comments=linked --outfile=dist/otbr-app.js"
   },
-  "author": "",
   "license": "BSD-3-Clause",
   "dependencies": {
-    "angular": "^1.8.0",
-    "angular-animate": "^1.6.4",
-    "angular-aria": "^1.6.4",
-    "angular-material": "^1.1.4",
-    "angular-messages": "^1.6.4",
-    "d3": "^3.5.17",
-    "material-design-lite": "^1.3.0",
-    "qrcode-generator": "^2.0.4"
+    "@jetbrains/icons": "^5.26.0",
+    "@lit/context": "^1.1.6",
+    "@open-wc/scoped-elements": "^3.0.10",
+    "@webcomponents/scoped-custom-element-registry": "^0.0.11",
+    "combokeys": "^3.0.1",
+    "d3-drag": "^3.0.1",
+    "d3-force": "^3.0.1",
+    "d3-scale": "^4.0.3",
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1",
+    "esbuild": "^0.28.2",
+    "lit": "^3.3.3",
+    "qrcode-generator": "^2.0.4",
+    "sniffr": "^1.4.0",
+    "util-deprecate": "^1.0.2"
   }
 }

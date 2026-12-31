@@ -1,0 +1,35 @@
+import {css} from 'lit';
+
+export const styles = css`
+  :host {
+    display: block;
+  }
+
+  :host([hidden]) {
+    display: none;
+  }
+
+  .label {
+    display: block;
+
+    margin-bottom: calc(var(--ring-unit) * 0.5);
+  }
+
+  .formLabel {
+    color: var(--ring-text-color);
+
+    font-size: var(--ring-font-size);
+    line-height: var(--ring-line-height);
+  }
+
+  .secondaryLabel {
+    color: var(--ring-secondary-color);
+
+    font-size: var(--ring-font-size-smaller);
+    line-height: var(--ring-line-height-lowest);
+  }
+
+  .disabledLabel {
+    color: var(--ring-disabled-color);
+  }
+`;

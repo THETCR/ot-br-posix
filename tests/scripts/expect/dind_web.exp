@@ -133,10 +133,10 @@ if {!$socket_ready} {
 exec docker exec -i $container ot-ctl thread stop
 exec docker exec -i $container ot-ctl ifconfig down
 
-send_user "Testing Web UI index.html...\n"
+send_user "Testing Web UI index.html and otbr-app.js...\n"
 set web_ready false
 for {set i 0} {$i < 15} {incr i} {
-    if {![catch {exec curl -s http://127.0.0.1:8080/index.html} result]} {
+    if {![catch {exec curl -s --fail-early -f http://127.0.0.1:8080/index.html http://127.0.0.1:8080/otbr-app.js} result]} {
         if {[string first "What is OpenThread" $result] != -1} {
             set web_ready true
             break
@@ -145,10 +145,10 @@ for {set i 0} {$i < 15} {incr i} {
     sleep 2
 }
 if {!$web_ready} {
-    send_user "Error: Web UI index.html validation failed in Scenario 2\n"
+    send_user "Error: Web UI index.html and otbr-app.js validation failed in Scenario 2\n"
     exit 1
 }
-send_user "Web UI index.html validated successfully!\n"
+send_user "Web UI index.html and otbr-app.js validated successfully!\n"
 
 send_user "Testing Web UI form_network...\n"
 set network_key "00112233445566778899aabbccddeeff"

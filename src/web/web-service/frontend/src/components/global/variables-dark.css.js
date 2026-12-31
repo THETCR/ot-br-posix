@@ -1,0 +1,219 @@
+import {css} from 'lit';
+
+// Dark design tokens (variables_dark.css). Declared on <ring-theme-provider theme="dark">.
+export const variablesDark = css`
+  .dark {
+    --ring-line-components: 70, 70, 70;
+    --ring-line-color: rgb(var(--ring-line-components)); /* #464646 */
+    --ring-borders-components: 116, 116, 116;
+    --ring-borders-color: rgb(var(--ring-borders-components)); /* #747474 */
+    --ring-icon-components: 162, 162, 162;
+    --ring-icon-color: rgb(var(--ring-icon-components)); /* #A2A2A2 */
+    --ring-icon-secondary-components: 162, 162, 162;
+    --ring-icon-secondary-color: rgb(var(--ring-icon-secondary-components)); /* #A2A2A2 */
+    --ring-border-disabled-components: 82, 82, 82;
+    --ring-border-disabled-color: rgb(var(--ring-border-disabled-components)); /* #525252 */
+    --ring-border-selected-disabled-components: 94, 94, 94;
+    --ring-border-selected-disabled-color: rgb(var(--ring-border-selected-disabled-components)); /* #5E5E5E */
+    --ring-border-disabled-active-components: var(--ring-border-hover-components);
+    --ring-border-disabled-active-color: var(--ring-border-hover-color); /* TODO: remove in 8.0 in favor of --ring-border-hover-color */
+    --ring-icon-disabled-components: 116, 116, 116;
+    --ring-icon-disabled-color: rgb(var(--ring-icon-disabled-components)); /* #747474 */
+    --ring-border-hover-components: 153, 153, 153;
+    --ring-border-hover-color: rgb(var(--ring-border-hover-components)); /* #999999 */
+    --ring-border-hover-success-components: 78, 128, 82;
+    --ring-border-hover-success-color: rgb(var(--ring-border-hover-success-components)); /* #4E8052 */
+    --ring-border-hover-error-components: 156, 78, 78;
+    --ring-border-hover-error-color: rgb(var(--ring-border-hover-error-components)); /* #9C4E4E */
+    --ring-border-accent-components: 232, 188, 28;
+    --ring-border-accent-color: rgb(var(--ring-border-accent-components)); /* #E8BC1C */
+    --ring-main-components: 232, 188, 28;
+    --ring-main-color: rgb(var(--ring-main-components)); /* #E8BC1C */
+    --ring-main-hover-components: 245, 208, 72;
+    --ring-main-hover-color: rgb(var(--ring-main-hover-components)); /* #F5D048 */
+    --ring-main-success-components: 95, 173, 101;
+    --ring-main-success-color: rgb(var(--ring-main-success-components)); /* #5FAD65 */
+    --ring-main-success-hover-components: 78, 128, 82;
+    --ring-main-success-hover-color: rgb(var(--ring-main-success-hover-components)); /* #4E8052 */
+    --ring-main-error-components: 240, 48, 48;
+    --ring-main-error-color: rgb(var(--ring-main-error-components)); /* #F03030 */
+    --ring-main-error-hover-components: 255, 72, 72;
+    --ring-main-error-hover-color: rgb(var(--ring-main-error-hover-components)); /* #FF4848 */
+    --ring-main-warning-components: 214, 174, 88;
+    --ring-main-warning-color: rgb(var(--ring-main-warning-components)); /* #D6AE58 */
+    --ring-main-warning-hover-components: 186, 151, 82;
+    --ring-main-warning-hover-color: rgb(var(--ring-main-warning-hover-components)); /* #BA9752 */
+    --ring-main-purple-components: 149, 90, 224;
+    --ring-main-purple-color: rgb(var(--ring-main-purple-components)); /* #955AE0 */
+    --ring-main-purple-hover-components: 129, 80, 190;
+    --ring-main-purple-hover-color: rgb(var(--ring-main-purple-hover-components)); /* #8150BE */
+    --ring-icon-error-components: 240, 48, 48;
+    --ring-icon-error-color: rgb(var(--ring-icon-error-components)); /* #F03030 */
+    --ring-icon-warning-components: 214, 174, 88;
+    --ring-icon-warning-color: rgb(var(--ring-icon-warning-components)); /* #D6AE58 */
+    --ring-icon-success-components: 95, 173, 101;
+    --ring-icon-success-color: rgb(var(--ring-icon-success-components)); /* #5FAD65 */
+    --ring-icon-highlight-components: 214, 174, 88;
+    --ring-icon-highlight-color: rgb(var(--ring-icon-highlight-components)); /* #D6AE58 */
+    --ring-icon-highlight-hover-components: 186, 151, 82;
+    --ring-icon-highlight-hover-color: rgb(var(--ring-icon-highlight-hover-components)); /* #BA9752 */
+    --ring-success-border-components: 67, 105, 70;
+    --ring-success-border-color: rgb(var(--ring-success-border-components)); /* #436946 */
+    --ring-success-border-hover-components: 78, 128, 82;
+    --ring-success-border-hover-color: rgb(var(--ring-success-border-hover-components)); /* #4E8052 */
+    --ring-error-border-components: 122, 67, 67;
+    --ring-error-border-color: rgb(var(--ring-error-border-components)); /* #7A4343 */
+    --ring-error-border-hover-components: 156, 78, 78;
+    --ring-error-border-hover-color: rgb(var(--ring-error-border-hover-components)); /* #9C4E4E */
+    --ring-warning-border-components: 130, 106, 65;
+    --ring-warning-border-color: rgb(var(--ring-warning-border-components)); /* #826A41 */
+    --ring-warning-border-hover-components: 158, 129, 74;
+    --ring-warning-border-hover-color: rgb(var(--ring-warning-border-hover-components)); /* #9E814A */
+    --ring-highlight-border-components: 130, 106, 65;
+    --ring-highlight-border-color: rgb(var(--ring-highlight-border-components)); /* #826A41 */
+    --ring-highlight-border-hover-components: 158, 129, 74;
+    --ring-highlight-border-hover-color: rgb(var(--ring-highlight-border-hover-components)); /* #9E814A */
+    --ring-purple-border-components: 88, 61, 122;
+    --ring-purple-border-color: rgb(var(--ring-purple-border-components)); /* #583D7A */
+    --ring-purple-border-hover-components: 108, 70, 156;
+    --ring-purple-border-hover-color: rgb(var(--ring-purple-border-hover-components)); /* #6C469C */
+    --ring-popup-border-components: 60, 60, 60;
+    --ring-popup-border-color: rgb(var(--ring-popup-border-components)); /* #3C3C3C */
+    --ring-popup-shadow-color: rgba(0, 0, 0, 0.31);
+    --ring-popup-secondary-shadow-color: rgba(0, 0, 0, 0.37);
+    --ring-message-shadow-color: rgba(var(--ring-popup-border-components), 0.3);
+    --ring-pinned-shadow-components: 0, 0, 0;
+    --ring-pinned-shadow-color: rgb(var(--ring-pinned-shadow-components)); /* #000000 */ /* TODO remove in 8.0 */
+    --ring-button-danger-hover-color: var(--ring-error-color);
+    --ring-button-primary-border-components: 232, 188, 28;
+    --ring-button-primary-border-color: rgb(var(--ring-button-primary-border-components)); /* #E8BC1C */
+    --ring-dialog-overlay-components: 0, 0, 0;
+    --ring-dialog-overlay-opacity: 0.7;
+    --ring-popup-shadow: 0 2px 8px var(--ring-popup-shadow-color), 0 1px 2px var(--ring-popup-secondary-shadow-color);
+    --ring-dialog-shadow: 0 4px 16px var(--ring-popup-shadow-color), 0 2px 6px var(--ring-popup-secondary-shadow-color);
+
+    /* Text */
+    --ring-hint-components: 139, 139, 139;
+    --ring-hint-color: rgb(var(--ring-hint-components)); /* #8B8B8B */ /* TODO: remove in 8.0 */
+    --ring-link-components: 255, 255, 255;
+    --ring-link-color: rgb(var(--ring-link-components)); /* #FFFFFF */
+    --ring-link-hover-components: 232, 188, 28;
+    --ring-link-hover-color: rgb(var(--ring-link-hover-components)); /* #E8BC1C */
+    --ring-error-components: 240, 48, 48;
+    --ring-error-color: rgb(var(--ring-error-components)); /* #F03030 */
+    --ring-warning-components: 242, 197, 92;
+    --ring-warning-color: rgb(var(--ring-warning-components)); /* #F2C55C */ /* Prefer using warning icon + regular text color */
+    --ring-success-components: 95, 173, 101;
+    --ring-success-color: rgb(var(--ring-success-components)); /* #5FAD65 */ /* Prefer using success icon + regular text color */
+    --ring-purple-text-components: 181, 137, 236;
+    --ring-purple-text-color: rgb(var(--ring-purple-text-components)); /* #B589EC */
+    --ring-text-components: 255, 255, 255;
+    --ring-text-color: rgb(var(--ring-text-components)); /* #FFFFFF */
+    --ring-active-text-components: 255, 255, 255;
+    --ring-active-text-color: rgb(var(--ring-active-text-components)); /* #FFFFFF */
+    --ring-white-text-components: 0, 0, 0;
+    --ring-white-text-color: rgb(var(--ring-white-text-components)); /* #000000 */
+    --ring-heading-color: var(--ring-text-color);
+    --ring-secondary-components: 162, 162, 162;
+    --ring-secondary-color: rgb(var(--ring-secondary-components)); /* #A2A2A2 */
+    --ring-disabled-components: 116, 116, 116;
+    --ring-disabled-color: rgb(var(--ring-disabled-components)); /* #747474 */
+
+    /* Background */
+    --ring-content-background-components: 0, 0, 0;
+    --ring-content-background-color: rgb(var(--ring-content-background-components)); /* #000000 */
+    --ring-popup-background-components: 20, 20, 20;
+    --ring-popup-background-color: rgb(var(--ring-popup-background-components)); /* #141414 */
+    --ring-sidebar-background-components: 20, 20, 20;
+    --ring-sidebar-background-color: rgb(var(--ring-sidebar-background-components)); /* #141414 */
+    --ring-secondary-background-components: 20, 20, 20;
+    --ring-secondary-background-color: rgb(var(--ring-secondary-background-components)); /* #141414 */
+    --ring-selected-background-components: 51, 51, 51;
+    --ring-selected-background-color: rgb(var(--ring-selected-background-components)); /* #333333 */
+    --ring-hover-background-components: 31, 31, 31;
+    --ring-hover-background-color: rgb(var(--ring-hover-background-components)); /* #1F1F1F */
+    --ring-navigation-background-components: 0, 0, 0;
+    --ring-navigation-background-color: rgb(var(--ring-navigation-background-components)); /* #000000 */
+    --ring-tag-background-components: 70, 70, 70;
+    --ring-tag-background-color: rgb(var(--ring-tag-background-components)); /* #464646 */
+    --ring-tag-hover-background-components: 82, 82, 82;
+    --ring-tag-hover-background-color: rgb(var(--ring-tag-hover-background-components)); /* #525252 */
+    --ring-removed-background-components: 94, 56, 56;
+    --ring-removed-background-color: rgb(var(--ring-removed-background-components)); /* #5E3838 */
+    --ring-warning-background-components: 94, 77, 51;
+    --ring-warning-background-color: rgb(var(--ring-warning-background-components)); /* #5E4D33 */
+    --ring-highlight-background-components: 94, 77, 51;
+    --ring-highlight-background-color: rgb(var(--ring-highlight-background-components)); /* #5E4D33 */
+    --ring-added-background-components: 65, 65, 65;
+    --ring-added-background-color: rgb(var(--ring-added-background-components)); /* #414141 */
+    --ring-purple-background-components: 67, 51, 88;
+    --ring-purple-background-color: rgb(var(--ring-purple-background-components)); /* #433358 */
+    --ring-disabled-background-components: 60, 60, 60;
+    --ring-disabled-background-color: rgb(var(--ring-disabled-background-components)); /* #3C3C3C */
+    --ring-disabled-selected-background-components: 70, 70, 70;
+    --ring-disabled-selected-background-color: rgb(var(--ring-disabled-selected-background-components)); /* #464646 */
+    --ring-button-danger-active-color: var(--ring-error-container-light-color); /* #5E3838 */
+    --ring-button-primary-background-color: var(--ring-main-color); /* TODO remove in 8.0 */
+    --ring-table-loader-background-color: rgba(var(--ring-content-background-components), 0.5); /* #2B2D3050 */
+    --ring-removed-subtle-background-components: 20, 20, 20;
+    --ring-removed-subtle-background-color: rgb(var(--ring-removed-subtle-background-components)); /* #141414 */
+    --ring-warning-subtle-background-components: 49, 49, 49;
+    --ring-warning-subtle-background-color: rgb(var(--ring-warning-subtle-background-components)); /* #313131 */
+    --ring-highlight-subtle-background-components: 49, 49, 49;
+    --ring-highlight-subtle-background-color: rgb(var(--ring-highlight-subtle-background-components)); /* #313131 */
+    --ring-added-subtle-background-components: 43, 43, 43;
+    --ring-added-subtle-background-color: rgb(var(--ring-added-subtle-background-components)); /* #2B2B2B */
+    --ring-purple-subtle-background-components: 47, 47, 47;
+    --ring-purple-subtle-background-color: rgb(var(--ring-purple-subtle-background-components)); /* #2F2F2F */
+    --ring-main-container-light-components: 26, 26, 26;
+    --ring-main-container-light-color: rgb(var(--ring-main-container-light-components)); /* #1A1A1A */
+    --ring-success-container-light-components: 39, 39, 39;
+    --ring-success-container-light-color: rgb(var(--ring-success-container-light-components)); /* #272727 */
+    --ring-error-container-light-components: 20, 20, 20;
+    --ring-error-container-light-color: rgb(var(--ring-error-container-light-components)); /* #141414 */
+    --ring-warning-container-light-components: 42, 42, 42;
+    --ring-warning-container-light-color: rgb(var(--ring-warning-container-light-components)); /* #2A2A2A */
+    --ring-highlight-container-light-components: 42, 42, 42;
+    --ring-highlight-container-light-color: rgb(var(--ring-highlight-container-light-components)); /* #2A2A2A */
+    --ring-grey-container-light-components: 20, 20, 20;
+    --ring-grey-container-light-color: rgb(var(--ring-grey-container-light-components)); /* #141414 */
+    --ring-purple-container-light-components: 43, 43, 43;
+    --ring-purple-container-light-color: rgb(var(--ring-purple-container-light-components)); /* #2B2B2B */
+    --ring-highlight-fill-components: 214, 174, 88;
+    --ring-highlight-fill-color: rgb(var(--ring-highlight-fill-components)); /* #D6AE58 */
+    --ring-grey-fill-components: 241, 241, 241;
+    --ring-grey-fill-color: rgb(var(--ring-grey-fill-components)); /* #F1F1F1 */
+    --ring-grey-fill-accent-components: 226, 226, 226;
+    --ring-grey-fill-accent-color: rgb(var(--ring-grey-fill-accent-components)); /* #E2E2E2 */
+
+    /* Code */
+    --ring-code-background-components: 30, 31, 34;
+    --ring-code-background-color: rgb(var(--ring-code-background-components)); /* #1E1F22 */
+    --ring-code-components: 194, 194, 194;
+    --ring-code-color: rgb(var(--ring-code-components)); /* #C2C2C2 */
+    --ring-code-comment-color: var(--ring-secondary-color);
+    --ring-code-meta-components: 184, 177, 103;
+    --ring-code-meta-color: rgb(var(--ring-code-meta-components)); /* #B8B167 */
+    --ring-code-keyword-components: 214, 154, 107;
+    --ring-code-keyword-color: rgb(var(--ring-code-keyword-components)); /* #D69A6B */
+    --ring-code-tag-background-components: 67, 69, 74;
+    --ring-code-tag-background-color: rgb(var(--ring-code-tag-background-components)); /* #43454A */
+    --ring-code-tag-components: 214, 154, 107;
+    --ring-code-tag-color: rgb(var(--ring-code-tag-components)); /* #D69A6B */
+    --ring-code-tag-font-weight: normal;
+    --ring-code-field-components: 207, 132, 207;
+    --ring-code-field-color: rgb(var(--ring-code-field-components)); /* #CF84CF */
+    --ring-code-attribute-components: 81, 192, 207;
+    --ring-code-attribute-color: rgb(var(--ring-code-attribute-components)); /* #51C0CF */
+    --ring-code-number-components: 81, 192, 207;
+    --ring-code-number-color: rgb(var(--ring-code-number-components)); /* #51C0CF */
+    --ring-code-string-components: 108, 171, 116;
+    --ring-code-string-color: rgb(var(--ring-code-string-components)); /* #6CAB74 */
+    --ring-code-addition-components: 55, 82, 57;
+    --ring-code-addition-color: rgb(var(--ring-code-addition-components)); /* #375239 */
+    --ring-code-deletion-components: 67, 69, 74;
+    --ring-code-deletion-color: rgb(var(--ring-code-deletion-components)); /* #43454A */
+
+    color-scheme: dark;
+  }
+`;
