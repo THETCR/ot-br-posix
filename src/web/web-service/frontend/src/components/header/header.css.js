@@ -76,7 +76,7 @@ export const styles = css`
     }
 
     /* override link: ring-link's <a class="link"> reads --ring-link-color; an active link inherits the color */
-    & ::slotted(ring-link) {
+    & ::slotted(:is(ring-link, ring-button[slot='nav'])) {
       --ring-link-color: var(--ring-header-link-color);
     }
 
@@ -123,7 +123,7 @@ export const styles = css`
       line-height: calc(var(--ring-unit) * 3);
     }
 
-    & ::slotted(ring-link) {
+    & ::slotted(:is(ring-link, ring-button)) {
       --ring-link-color: var(--ring-header-link-color);
     }
 

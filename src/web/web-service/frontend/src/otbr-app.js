@@ -32,9 +32,9 @@ import '@webcomponents/scoped-custom-element-registry';
 import {ScopedElementsMixin} from '@open-wc/scoped-elements/lit-element.js';
 import {css, html, LitElement} from 'lit';
 
+import Button from './components/button/button';
 import {ThemeProvider} from './components/global/theme';
 import Header from './components/header/header';
-import Link from './components/link/link';
 import MessageDialog from './message-dialog.js';
 import PageCommission from './page-commission.js';
 import PageEpskc from './page-epskc.js';
@@ -46,6 +46,10 @@ import PageStatus from './page-status.js';
 import PageTopology from './page-topology.js';
 
 const PAGES = ['Home', 'Join', 'Form', 'Status', 'Settings', 'Commission', 'Topology', 'ePSKc'];
+
+// The paths are also in web_server.cpp, which answers each of them with this app
+const pathOf = page => page === 'Home' ? '/' : `/${page.toLowerCase()}`;
+const currentPage = () => PAGES.find(page => pathOf(page) === location.pathname) ?? 'Home';
 
 /**
  * The frame of every page. All pages stay in the document, so that what was typed or loaded is there when the user
@@ -62,8 +66,8 @@ class OtbrApp extends ScopedElementsMixin(LitElement) {
     'page-settings': PageSettings,
     'page-status': PageStatus,
     'page-topology': PageTopology,
+    'ring-button': Button,
     'ring-header': Header,
-    'ring-link': Link,
     'ring-theme-provider': ThemeProvider,
   };
 
@@ -111,7 +115,30 @@ class OtbrApp extends ScopedElementsMixin(LitElement) {
 
   constructor() {
     super();
-    this._page = 'Home';
+    this._page = currentPage();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('popstate', this.#show);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener('popstate', this.#show);
+  }
+
+  firstUpdated() {
+    this.#show();
+  }
+
+  #show = () => this.#open(currentPage());
+
+  #go(page) {
+    if (page !== this._page) {
+      history.pushState(null, '', pathOf(page));
+    }
+    this.#open(page);
   }
 
   #open(page) {
@@ -129,13 +156,13 @@ class OtbrApp extends ScopedElementsMixin(LitElement) {
       <div class="page">
         <ring-header>
           <span class="title">OT Border Router</span>
-          ${PAGES.map(page => html`<ring-link
+          ${PAGES.map(page => html`<ring-button
             slot="nav"
-            is-pseudo
+            is-inline
             ?is-active=${page === this._page}
             aria-current=${page === this._page ? 'page' : 'false'}
-            @plain-left-click=${() => this.#open(page)}
-          >${page}</ring-link>`)}
+            @click=${() => this.#go(page)}
+          >${page}</ring-button>`)}
         </ring-header>
         <main>
           <page-home ?hidden=${isHidden('Home')}></page-home>

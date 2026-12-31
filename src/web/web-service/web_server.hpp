@@ -127,6 +127,7 @@ private:
     void ResponseActivateEpskc(void);
     void ResponseDeactivateEpskc(void);
     void ResponseGetRestApiInfo(void);
+    void ResponsePage(void);
 
     void Init(void);
 

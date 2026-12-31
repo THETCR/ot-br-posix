@@ -136,7 +136,7 @@ exec docker exec -i $container ot-ctl ifconfig down
 send_user "Testing Web UI index.html and otbr-app.js...\n"
 set web_ready false
 for {set i 0} {$i < 15} {incr i} {
-    if {![catch {exec curl -s --fail-early -f http://127.0.0.1:8080/index.html http://127.0.0.1:8080/otbr-app.js} result]} {
+    if {![catch {exec curl -s --fail-early -f http://127.0.0.1:8080/index.html http://127.0.0.1:8080/join http://127.0.0.1:8080/otbr-app.js} result]} {
         if {[string first "What is OpenThread" $result] != -1} {
             set web_ready true
             break

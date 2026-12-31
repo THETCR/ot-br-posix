@@ -89,6 +89,8 @@ export default class Header extends ScopedElementsMixin(LitElement) {
     // A click beside the text of a link, in the row of the drawer: the whole row is the link
     const [origin] = event.composedPath();
     if (origin === link) {
+      // Its own click takes the place of this one, so that the link hears one click
+      event.stopPropagation();
       link.shadowRoot?.querySelector('a, button')?.click();
       return;
     }
@@ -101,7 +103,7 @@ export default class Header extends ScopedElementsMixin(LitElement) {
 
     const nav = html`<nav aria-label=${this.menuLabel} class=${inDrawer
       ? 'drawer'
-      : nothing}><div style="display: contents" role="presentation" @click=${this.handleNavClick}><slot name="nav"></slot></div></nav>`;
+      : nothing}><div style="display: contents" role="presentation" @click=${{handleEvent: this.handleNavClick.bind(this), capture: true}}><slot name="nav"></slot></div></nav>`;
 
     return html`<ring-theme-provider theme=${theme}><header part="header" class=${classMap({
       header: !vertical,

@@ -25,7 +25,7 @@ export default class Link extends ScopedElementsMixin(LitElement) {
     isHovered: {type: Boolean, attribute: 'is-hovered', reflect: true},
     // The aria-label of the host (HTMLElement#ariaLabel), forwarded to the <a> or <button>
     ariaLabel: {type: String, attribute: 'aria-label', useDefault: true},
-    // The aria-current of the host, forwarded to the <a> or <button>
+    // The aria-current of the host, forwarded to the <a>
     ariaCurrent: {type: String, attribute: 'aria-current', useDefault: true},
   };
 
@@ -57,7 +57,7 @@ export default class Link extends ScopedElementsMixin(LitElement) {
       pseudo: useButton,
     });
     if (useButton) {
-      return html`<button type="button" part="link" class=${classes} aria-label=${this.ariaLabel || nothing} aria-current=${this.ariaCurrent || nothing} @click=${this.handleButtonClick}><slot></slot></button>`;
+      return html`<button type="button" part="link" class=${classes} aria-label=${this.ariaLabel || nothing} @click=${this.handleButtonClick}><slot></slot></button>`;
     }
 
     return html`<a

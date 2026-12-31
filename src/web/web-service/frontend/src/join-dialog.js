@@ -139,8 +139,9 @@ export default class JoinDialog extends ScopedElementsMixin(LitElement) {
     this._image = code.createDataURL(10, 2);
   }
 
-  #close() {
+  close() {
     this._isShown = false;
+    this._image = '';
   }
 
   #closeCode() {
@@ -151,7 +152,7 @@ export default class JoinDialog extends ScopedElementsMixin(LitElement) {
     const {credentialType, pskd, defaultRoute} = this.values;
     const credential = CREDENTIALS[credentialType];
     return html`
-      <ring-dialog label="Join Thread Network" ?is-shown=${this._isShown} is-focus-trapped is-overlay-clickable @close-attempt=${this.#close}>
+      <ring-dialog label="Join Thread Network" ?is-shown=${this._isShown} is-focus-trapped is-overlay-clickable @close-attempt=${this.close}>
         <form @submit=${this.#join}>
           <ring-island-header>Join Thread Network</ring-island-header>
           <ring-island-content>
@@ -175,7 +176,7 @@ export default class JoinDialog extends ScopedElementsMixin(LitElement) {
           </ring-island-content>
           <ring-panel>
             <ring-button type="submit" is-primary ?disabled=${!this.#isValid} ?is-loader-shown=${this._isJoining}>Join</ring-button>
-            <ring-button @click=${this.#close}>Cancel</ring-button>
+            <ring-button @click=${this.close}>Cancel</ring-button>
           </ring-panel>
         </form>
       </ring-dialog>

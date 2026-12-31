@@ -89,6 +89,11 @@ export default class PageJoin extends ScopedElementsMixin(LitElement) {
     }
   }
 
+  /** A dialog that stays open on a hidden page blocks every other page. */
+  close() {
+    this.renderRoot.querySelector('join-dialog').close();
+  }
+
   render() {
     return html`
       <h1>Available Thread Networks</h1>

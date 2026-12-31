@@ -56,6 +56,7 @@
 #define OT_EPSKC_ACTIVATE_PATH "^/epskc_activate$"
 #define OT_EPSKC_DEACTIVATE_PATH "^/epskc_deactivate$"
 #define OT_GET_REST_API_INFO_PATH "^/get_rest_api_info$"
+#define OT_PAGE_PATH "^/(join|form|status|settings|commission|topology|epskc)$"
 #define OT_REQUEST_METHOD_GET "GET"
 #define OT_REQUEST_METHOD_POST "POST"
 #define OT_RESPONSE_SUCCESS_STATUS "HTTP/1.1 200 OK\r\n"
@@ -125,6 +126,7 @@ otbrError WebServer::StartWebServer(const char *aIfName, const char *aListenAddr
     ResponseActivateEpskc();
     ResponseDeactivateEpskc();
     ResponseGetRestApiInfo();
+    ResponsePage();
     mServer.set_mount_point("/", WEB_FILE_PATH);
 
     if (!mServer.listen(aListenAddr, aPort))
@@ -364,6 +366,15 @@ std::string WebServer::HandleDeactivateEpskcRequest(const std::string &aDeactiva
 {
     OTBR_UNUSED_VARIABLE(aDeactivateEpskcRequest);
     return mWpanService.HandleDeactivateEpskcRequest();
+}
+
+void WebServer::ResponsePage(void)
+{
+    // The frontend is one document, which shows the page of the path
+    mServer.Get(OT_PAGE_PATH, [](const Request &aRequest, Response &aResponse) {
+        OTBR_UNUSED_VARIABLE(aRequest);
+        aResponse.set_file_content(WEB_FILE_PATH "/index.html");
+    });
 }
 
 void WebServer::ResponseGetRestApiInfo(void)
