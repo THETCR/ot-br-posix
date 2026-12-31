@@ -2,4 +2,4 @@
 # EnvironmentFile, or the shell of the launchd job on macOS.
 
 # Options to pass to otbr-web
-OTBR_WEB_OPTS="-I @OTBR_THREAD_IF_NAME@"
+OTBR_WEB_OPTS="-I @OTBR_THREAD_IF_NAME@ -p 8040"

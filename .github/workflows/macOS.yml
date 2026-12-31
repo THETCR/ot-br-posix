@@ -219,7 +219,7 @@ jobs:
         sudo launchctl print system/io.openthread.otbr-web | grep -E 'state|pid|exit|runs|path'
         sudo launchctl print system/io.openthread.otbr-web | grep -q 'state = running'
         cat /usr/local/etc/default/otbr-web
-        curl -fsS http://127.0.0.1/ | grep -q '<title>OpenThread Border Router</title>'
+        curl -fsS http://127.0.0.1:8040/ | grep -q '<title>OpenThread Border Router</title>'
         # The agent takes the utun the service asks for once the submodule carries
         # openthread#13742; until then the job is pointed at the utun it got, as ot-ctl was.
         test -n "${NETIF}"
