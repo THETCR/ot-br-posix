@@ -73,7 +73,7 @@ export default class TopologyGraph extends LitElement {
 
       border: 1px solid var(--ring-line-color);
 
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     .legend {
@@ -148,13 +148,27 @@ export default class TopologyGraph extends LitElement {
       transition: r 0.25s;
     }
 
-    [role='button']:is(:hover, :focus-visible) circle {
+    [role='button']:is(:hover, :focus-visible) circle:not(.target) {
       r: 9px;
     }
 
     g .selected circle {
       stroke: #f39191;
       stroke-width: 2px;
+    }
+
+    .node .target {
+      display: none;
+
+      stroke: none;
+      fill: transparent;
+      r: 22px;
+    }
+
+    @media (pointer: coarse) {
+      .node .target {
+        display: inline;
+      }
     }
 
     .tooltip {
@@ -211,7 +225,11 @@ export default class TopologyGraph extends LitElement {
   }
 
   firstUpdated() {
-    select(this.renderRoot.querySelector('svg')).call(zoom().scaleExtent([0.5, 3]).on('zoom', ({transform}) => {
+    const behavior = zoom().scaleExtent([0.5, 3]);
+    const isAllowed = behavior.filter();
+    // One finger scrolls the page, two fingers zoom and move the drawing
+    behavior.filter(event => isAllowed(event) && event.touches?.length !== 1);
+    select(this.renderRoot.querySelector('svg')).call(behavior.on('zoom', ({transform}) => {
       this._transform = transform;
     }));
   }
@@ -296,6 +314,6 @@ export default class TopologyGraph extends LitElement {
       @keydown=${event => isRouter && event.key === 'Enter' && this.#select(node)}
       @pointermove=${event => this.#point(event, node.rloc16)}
       @pointerleave=${this.#leave}
-    ><circle></circle></g>`;
+    >${isRouter ? svg`<circle class="target"></circle>` : nothing}<circle></circle></g>`;
   }
 }

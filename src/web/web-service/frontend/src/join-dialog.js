@@ -75,7 +75,6 @@ export default class JoinDialog extends ScopedElementsMixin(LitElement) {
   static styles = [pageStyles, css`
     ring-dialog::part(content) {
       width: 560px;
-      max-width: 100%;
     }
 
     .code {

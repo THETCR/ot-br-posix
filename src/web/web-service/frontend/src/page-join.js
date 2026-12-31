@@ -94,7 +94,7 @@ export default class PageJoin extends ScopedElementsMixin(LitElement) {
       <h1>Available Thread Networks</h1>
       ${this._isLoading ? html`<ring-loader-inline role="status">Scanning...</ring-loader-inline>` : nothing}
       <div class="table" ?hidden=${this._isLoading}>
-        <ring-simple-table .columns=${this.#columns} .data=${this._networks} .getItemKey=${({index}) => index}></ring-simple-table>
+        <ring-simple-table is-stacked .columns=${this.#columns} .data=${this._networks} .getItemKey=${({index}) => index}></ring-simple-table>
       </div>
       <join-dialog></join-dialog>
     `;

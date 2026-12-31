@@ -27,7 +27,7 @@
  */
 
 import {ScopedElementsMixin} from '@open-wc/scoped-elements/lit-element.js';
-import {css, html, LitElement, nothing} from 'lit';
+import {html, LitElement, nothing} from 'lit';
 
 import Button from './components/button/button';
 import Dialog from './components/dialog/dialog';
@@ -61,12 +61,6 @@ export default class MessageDialog extends ScopedElementsMixin(LitElement) {
     _message: {type: Object, state: true},
     _isShown: {type: Boolean, state: true},
   };
-
-  static styles = css`
-    ring-dialog::part(content) {
-      max-width: 480px;
-    }
-  `;
 
   #answer = () => {};
 

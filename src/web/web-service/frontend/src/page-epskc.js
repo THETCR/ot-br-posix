@@ -59,12 +59,14 @@ export default class PageEpskc extends ScopedElementsMixin(LitElement) {
   static styles = [pageStyles, css`
     .content {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
 
     .tap {
       box-sizing: border-box;
-      max-width: 100%;
+      width: 100%;
+      max-width: 400px;
       padding: 8px;
 
       color: var(--ring-text-color);

@@ -195,4 +195,12 @@ export const styles = css`
       }
     }
   }
+
+  /* Not in Ring UI: where a finger points a target is at least 44px. The margin keeps the slider in its place */
+  @media (pointer: coarse) {
+    .slider {
+      margin: -12px 0;
+      padding: 20px 0;
+    }
+  }
 `;

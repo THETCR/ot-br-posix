@@ -210,4 +210,12 @@ export const styles = css`
     --ring-toggle-border-color: var(--ring-border-disabled-color);
     --ring-switch-border-color: var(--ring-border-disabled-color);
   }
+
+  /* Not in Ring UI: where a finger points a target is at least 44px. The margin keeps the toggle in its place */
+  @media (pointer: coarse) {
+    .toggle {
+      margin: -12px 0;
+      padding: 12px 0;
+    }
+  }
 `;

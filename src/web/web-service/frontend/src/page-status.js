@@ -61,7 +61,7 @@ export default class PageStatus extends ScopedElementsMixin(LitElement) {
   render() {
     return html`
       <h1>Status</h1>
-      <ring-simple-table .columns=${COLUMNS} .data=${this._status}></ring-simple-table>
+      <ring-simple-table is-stacked .columns=${COLUMNS} .data=${this._status}></ring-simple-table>
     `;
   }
 }
