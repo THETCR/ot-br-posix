@@ -36,10 +36,14 @@ const DISCOVERY_DELAY_MS = 200;
 const DIAGNOSTIC_DELAY_MS = 100;
 const HTTP_TIMEOUT_MS = 10000;
 const JSON_API = 'application/vnd.api+json';
-// What the graph shows, requested from every router
-const GRAPH_TLVS = ['extAddress', 'rloc16', 'routerNeighbors', 'route', 'childTable'];
+const STORAGE_KEY = 'otbr.web.topology.tlvSelection';
+// Requested from every router, whatever the user chose
+const FIXED_TLVS = ['extAddress', 'rloc16'];
 
-/** The diagnostics of a router by section. A section is requested when it is open, except what the graph has. */
+/**
+ * The diagnostics of a router by section. The user chooses which ones #load requests from every router; a section
+ * requests the rest when it is opened.
+ */
 export const SECTIONS = {
   'Device': [
     'vendorName', 'vendorModel', 'vendorSwVersion', 'threadStackVersion', 'threadVersion', 'eui', 'mode', 'channelPages',
@@ -198,11 +202,36 @@ export class Topology {
   #onChange;
   #refresh = new AbortController();
   #base;
+  #chosen = new Set(['routerNeighbors', 'route', 'childTable']);
+  #loadedTlvs = [];
   #openSections = new Set();
   #isLoadingSections = false;
 
   constructor(onChange = () => {}) {
     this.#onChange = onChange;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      this.#chosen = new Set(Object.values(SECTIONS).flat()
+        .filter(name => typeof saved[name] === 'boolean' ? saved[name] : this.#chosen.has(name)));
+    } catch (error) {
+      console.warn(`Failed to load TLV selection from localStorage: ${error.message}`);
+    }
+  }
+
+  /** The TLVs that the next refresh requests from every router. */
+  get chosen() {
+    return Object.values(SECTIONS).flat().filter(name => this.#chosen.has(name));
+  }
+
+  choose(names) {
+    this.#chosen = new Set(names);
+    try {
+      const selection = Object.values(SECTIONS).flat().map(name => [name, this.#chosen.has(name)]);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(selection)));
+    } catch (error) {
+      console.warn(`Failed to save TLV selection to localStorage: ${error.message}`);
+    }
+    this.#onChange();
   }
 
   get hasGraph() {
@@ -250,7 +279,12 @@ export class Topology {
       }
       node.sections = {...node.sections, [section]: {isLoading: true}};
       this.#onChange();
-      const types = SECTIONS[section].filter(name => !GRAPH_TLVS.includes(name));
+      const types = SECTIONS[section].filter(name => !this.#loadedTlvs.includes(name));
+      if (!types.length) {
+        node.sections[section] = {};
+        this.#onChange();
+        continue;
+      }
       try {
         const [entry] = await this.#diagnose(node.extAddress, ['extAddress', ...types], signal);
         for (const type of types) {
@@ -415,6 +449,12 @@ export class Topology {
     this.#loadSections();
   }
 
+  /** Lets sections load again after `cancel`. */
+  resume() {
+    this.#refresh = new AbortController();
+    return this.#loadSections();
+  }
+
   /** Stops a refresh that still runs. */
   cancel() {
     this.#refresh.abort();
@@ -443,8 +483,9 @@ export class Topology {
 
     // One at a time: the border router runs one diagnostic task, and the time of a queued one runs from its request
     const entries = [];
+    const types = [...FIXED_TLVS, ...this.chosen];
     for (const address of addresses.values()) {
-      await this.#diagnose(address, GRAPH_TLVS, signal).then(found => entries.push(...found), error => {
+      await this.#diagnose(address, types, signal).then(found => entries.push(...found), error => {
         signal.throwIfAborted();
         warnings.push(`Router ${address}: ${error.message}`);
       });
@@ -456,6 +497,7 @@ export class Topology {
       throw new Error(addresses.size ? `loaded 0 of ${total}` : 'no routers found in device list');
     }
     this.graph = graph;
+    this.#loadedTlvs = types;
     this.selected = graph.nodes.find(node => node.extAddress && node.extAddress === this.selected?.extAddress) ||
       graph.nodes.find(node => node.rloc16 === this.selected?.rloc16) ||
       graph.nodes.find(node => node.rloc16 === this.basicInfo.rloc16) ||

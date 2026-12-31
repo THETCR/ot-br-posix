@@ -36,6 +36,18 @@ const REPO_ROOT = new URL('../../', import.meta.url);
 const NAMES_HPP = new URL('src/rest/names.hpp', REPO_ROOT);
 const DIAG_TYPES_HPP = new URL('src/rest/diagnostic_types.hpp', REPO_ROOT);
 
+function createLocalStorageMock(initialEntries) {
+    const store = new Map(Object.entries(initialEntries || {}));
+    return {
+        getItem(key) {
+            return store.has(key) ? store.get(key) : null;
+        },
+        setItem(key, value) {
+            store.set(key, String(value));
+        },
+    };
+}
+
 /**
  * A Topology on top of a mock REST API. A handler returns `{data}`, or rejects with `{status, data}`: a status that
  * is not positive is a network error.
@@ -46,6 +58,10 @@ function createHarness(options) {
     const httpCalls = [];
     let changeCount = 0;
 
+    Object.defineProperty(globalThis, 'localStorage', {
+        value: opts.localStorage || createLocalStorageMock(),
+        configurable: true,
+    });
     globalThis.location = opts.location || {protocol: 'http:', hostname: 'localhost', host: 'localhost:8080'};
     globalThis.fetch = async (url, init) => {
         const method = (init.method || 'GET').toLowerCase();
@@ -846,6 +862,43 @@ async function testSectionsLoadWhenOpened() {
     topology.cancel();
     await topology.toggle('Routing', true);
     assert.strictEqual(requests.length, count, 'Nothing must be requested after the page was left');
+
+    await topology.resume();
+    assert.strictEqual(requests.length, count + 1, 'An open section must load when the page is opened again');
+
+    topology.choose(['vendorName', 'macCounters', 'mleCounters']);
+    assert.strictEqual(requests.length, count + 1, 'A choice alone must not request anything');
+    topology.toggle('Routing', false);
+    await topology.refresh();
+    const chosen = ['extAddress', 'rloc16', 'vendorName', 'macCounters', 'mleCounters'];
+    assert.deepStrictEqual(requests.slice(count + 1, count + 3).map(({ types }) => types), [chosen, chosen]);
+    const loaded = requests.length;
+    await topology.toggle('Counters', true);
+    assert.strictEqual(requests.length, loaded, 'A section must not request what was chosen');
+    assert.deepStrictEqual(topology.selected.sections.Counters, {});
+}
+
+function testTlvSelectionPersistence() {
+    const key = 'otbr.web.topology.tlvSelection';
+    const chosen = (localStorage) => createHarness({ localStorage }).topology.chosen;
+    const defaults = ['routerNeighbors', 'route', 'childTable'];
+    assert.deepStrictEqual(chosen(createLocalStorageMock()), defaults);
+
+    const storage = createLocalStorageMock({
+        [key]: JSON.stringify({ vendorName: true, route: false, mode: 'not-a-boolean', eui64: true, extAddress: false }),
+    });
+    const { topology } = createHarness({ localStorage: storage });
+    assert.deepStrictEqual(topology.chosen, ['vendorName', 'routerNeighbors', 'childTable']);
+    topology.choose(['connectivity']);
+    assert.deepStrictEqual(chosen(storage), ['connectivity'], 'The selection must persist across a reload');
+
+    assert.deepStrictEqual(chosen(createLocalStorageMock({ [key]: '{invalid json' })), defaults);
+    const fail = () => {
+        throw new Error('SecurityError');
+    };
+    const blocked = createHarness({ localStorage: { getItem: fail, setItem: fail } }).topology;
+    blocked.choose(['eui']);
+    assert.deepStrictEqual(blocked.chosen, ['eui']);
 }
 
 function testTlvsMatchRestBackend() {
@@ -944,6 +997,7 @@ async function main() {
         ['partial/custom TLV graph, leader transition & basic info', testPartialAndCustomTlvGraphLeaderTransitionAndBasicInfo],
         ['re-entrant refreshes, cancel & discovery failure', testReEntrantRefreshesCancelAndDiscoveryFailure],
         ['sections load when opened', testSectionsLoadWhenOpened],
+        ['localStorage TLV persistence & whitelist', testTlvSelectionPersistence],
         ['TLVs match REST DiagnosticTypes', testTlvsMatchRestBackend],
         ['REST API address', testRestApiAddress],
         ['validation of the forms', testValidation],
