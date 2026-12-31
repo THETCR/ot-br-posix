@@ -31,30 +31,34 @@ import {css, html, LitElement, nothing} from 'lit';
 
 import Banner from './components/banner/banner';
 import Button from './components/button/button';
-import Checkbox from './components/checkbox/checkbox';
 import CollapsibleGroup from './components/collapsible-group/collapsible-group';
 import LoaderInline from './components/loader-inline/loader-inline';
 import Slider from './components/slider/slider';
 import {pageStyles} from './styles.js';
-import {Topology} from './topology.js';
+import {SECTIONS, Topology} from './topology.js';
 import TopologyGraph from './topology-graph.js';
 
 /** A diagnostic of any shape: lists and objects as nested lists. */
 function renderValue(value) {
+  if (value === undefined) {
+    return 'Not reported';
+  }
+  if (value === '' || (Array.isArray(value) && !value.length)) {
+    return 'None';
+  }
   if (Array.isArray(value)) {
     return html`<ul>${value.map(item => html`<li>${renderValue(item)}</li>`)}</ul>`;
   }
   if (value && typeof value === 'object') {
     return html`<ul>${Object.entries(value).map(([key, item]) => html`<li><b>${key}:</b> ${renderValue(item)}</li>`)}</ul>`;
   }
-  return String(value ?? '');
+  return String(value);
 }
 
 export default class PageTopology extends ScopedElementsMixin(LitElement) {
   static scopedElements = {
     'ring-banner': Banner,
     'ring-button': Button,
-    'ring-checkbox': Checkbox,
     'ring-collapsible-group': CollapsibleGroup,
     'ring-loader-inline': LoaderInline,
     'ring-slider': Slider,
@@ -66,8 +70,7 @@ export default class PageTopology extends ScopedElementsMixin(LitElement) {
   };
 
   static styles = [pageStyles, css`
-    .facts,
-    .choices {
+    .facts {
       display: flex;
       flex-wrap: wrap;
       gap: 8px 24px;
@@ -100,8 +103,28 @@ export default class PageTopology extends ScopedElementsMixin(LitElement) {
       min-width: 0;
     }
 
+    h2 {
+      margin: 0;
+
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    dl,
+    dd,
     ul {
       margin: 0;
+    }
+
+    dt {
+      color: var(--ring-secondary-color);
+    }
+
+    dd {
+      margin-bottom: 8px;
+    }
+
+    ul {
       padding-left: 16px;
     }
 
@@ -135,13 +158,8 @@ export default class PageTopology extends ScopedElementsMixin(LitElement) {
     this.#topology.refresh();
   }
 
-  #choose(name, isShown) {
-    this.#topology.show(name, isShown);
-    this.requestUpdate();
-  }
-
   render() {
-    const {basicInfo, graph, status, tlvs, choices, isLoading, hasGraph} = this.#topology;
+    const {basicInfo, graph, status, isLoading, hasGraph} = this.#topology;
     return html`
       <h1>Topology</h1>
       <div class="controls">
@@ -154,20 +172,12 @@ export default class PageTopology extends ScopedElementsMixin(LitElement) {
         <ring-slider .value=${[this._threshold]} @change=${event => {
           [this._threshold] = event.detail;
         }}></ring-slider>
-        <div>TLV List:</div>
-        <div class="choices">${choices.map(name => html`<ring-checkbox
-          .isChecked=${tlvs[name].isShown}
-          @change=${event => this.#choose(name, event.detail)}
-        >${name}</ring-checkbox>`)}</div>
         <div><ring-button ?disabled=${isLoading} @click=${this.#reload}>Reload</ring-button></div>
         ${status.summary ? this.#renderStatus(status) : nothing}
       </div>
       ${isLoading ? html`<ring-loader-inline role="status">Loading topology...</ring-loader-inline>` : nothing}
       <div class="result" ?hidden=${isLoading || !hasGraph}>
-        <topology-graph .graph=${graph} .selected=${this.#topology.selected} .threshold=${this._threshold / 100} @select=${event => {
-          this.#topology.selected = event.detail;
-          this.requestUpdate();
-        }}></topology-graph>
+        <topology-graph .graph=${graph} .selected=${this.#topology.selected} .threshold=${this._threshold / 100} @select=${event => this.#topology.select(event.detail)}></topology-graph>
         <div class="details">${this.#renderDetails()}</div>
       </div>
     `;
@@ -187,14 +197,29 @@ export default class PageTopology extends ScopedElementsMixin(LitElement) {
   }
 
   #renderDetails() {
-    const {selected, tlvs} = this.#topology;
+    const {selected} = this.#topology;
     return selected
-      ? Object.entries(tlvs).filter(([, {isShown}]) => isShown).map(([name, tlv]) => html`<ring-collapsible-group
-        .isExpanded=${tlv.isExpanded}
-        @change=${event => {
-          tlv.isExpanded = event.detail;
-        }}
-      ><span slot="title">${name}</span><div class="value">${renderValue(selected[name])}</div></ring-collapsible-group>`)
+      ? html`<div>
+          <h2>${selected.role} ${selected.rloc16}</h2>
+          <div class="value">${selected.extAddress}</div>
+        </div>
+        ${Object.keys(SECTIONS).map(section => html`<ring-collapsible-group
+          .isExpanded=${this.#topology.isOpen(section)}
+          @change=${event => this.#topology.toggle(section, event.detail)}
+        ><span slot="title">${section}</span>${this.#renderSection(selected, section)}</ring-collapsible-group>`)}`
       : nothing;
+  }
+
+  #renderSection(router, section) {
+    const {isLoading, error} = router.sections?.[section] ?? {isLoading: true};
+    if (isLoading) {
+      return html`<ring-loader-inline role="status">Loading...</ring-loader-inline>`;
+    }
+    return html`
+      ${error ? html`<ring-banner role="status" is-inline has-icon mode="error">Failed to load: ${error}.</ring-banner>` : nothing}
+      <dl class="value">${SECTIONS[section].filter(name => !error || router[name] !== undefined).map(name => html`
+        <dt>${name}</dt>
+        <dd>${renderValue(router[name])}</dd>`)}
+      </dl>`;
   }
 }

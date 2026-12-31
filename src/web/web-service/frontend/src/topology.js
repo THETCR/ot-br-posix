@@ -30,15 +30,26 @@
 
 import {request} from './api.js';
 
-const STORAGE_KEY = 'otbr.web.topology.tlvSelection';
 const POLL_INTERVAL_MS = 500;
 const POLL_GRACE_MS = 5000;
 const DISCOVERY_DELAY_MS = 200;
 const DIAGNOSTIC_DELAY_MS = 100;
 const HTTP_TIMEOUT_MS = 10000;
 const JSON_API = 'application/vnd.api+json';
-// Always requested, so without a checkbox
-const FIXED_TLVS = ['extAddress', 'rloc16', 'timeout'];
+// What the graph shows, requested from every router
+const GRAPH_TLVS = ['extAddress', 'rloc16', 'routerNeighbors', 'route', 'childTable'];
+
+/** The diagnostics of a router by section. A section is requested when it is open, except what the graph has. */
+export const SECTIONS = {
+  'Device': [
+    'vendorName', 'vendorModel', 'vendorSwVersion', 'threadStackVersion', 'threadVersion', 'eui', 'mode', 'channelPages',
+    'batteryLevel', 'supplyVoltage', 'lDevIdSubject', 'iDevIdCert',
+  ],
+  'Addresses': ['ipv6Addresses'],
+  'Routing': ['routerNeighbors', 'route', 'connectivity', 'leaderData', 'networkData'],
+  'Children': ['childTable', 'children', 'childIpv6Addresses', 'maxChildTimeout'],
+  'Counters': ['macCounters', 'mleCounters'],
+};
 
 /** Hexadecimal digits of a number or a hexadecimal string, or '' when it is neither. */
 export function toHex(value, length) {
@@ -184,80 +195,78 @@ export class Topology {
   isLoading = false;
   status = {summary: '', isStale: false, isPartial: false, hasError: false, warnings: []};
 
-  /** The diagnostics to request and to show (`isShown`), and whether their value is unfolded (`isExpanded`) */
-  tlvs = {
-    extAddress: {isShown: true, isExpanded: true},
-    rloc16: {isShown: true, isExpanded: true},
-    ipv6Addresses: {isShown: false, isExpanded: false},
-    routerNeighbors: {isShown: true, isExpanded: false},
-    route: {isShown: true, isExpanded: false},
-    leaderData: {isShown: false, isExpanded: false},
-    networkData: {isShown: false, isExpanded: true},
-    macCounters: {isShown: false, isExpanded: false},
-    childTable: {isShown: true, isExpanded: false},
-    channelPages: {isShown: false, isExpanded: false},
-    mode: {isShown: false, isExpanded: false},
-    timeout: {isShown: false, isExpanded: false},
-    connectivity: {isShown: false, isExpanded: false},
-    batteryLevel: {isShown: false, isExpanded: false},
-    supplyVoltage: {isShown: false, isExpanded: false},
-    maxChildTimeout: {isShown: false, isExpanded: false},
-    lDevIdSubject: {isShown: false, isExpanded: false},
-    iDevIdCert: {isShown: false, isExpanded: false},
-    eui: {isShown: false, isExpanded: false},
-    threadVersion: {isShown: false, isExpanded: false},
-    vendorName: {isShown: false, isExpanded: false},
-    vendorModel: {isShown: false, isExpanded: false},
-    vendorSwVersion: {isShown: false, isExpanded: false},
-    threadStackVersion: {isShown: false, isExpanded: false},
-    children: {isShown: false, isExpanded: false},
-    childIpv6Addresses: {isShown: false, isExpanded: false},
-    mleCounters: {isShown: false, isExpanded: false},
-  };
-
   #onChange;
   #refresh = new AbortController();
   #base;
+  #openSections = new Set();
+  #isLoadingSections = false;
 
   constructor(onChange = () => {}) {
     this.#onChange = onChange;
-    this.#loadSelection();
   }
 
   get hasGraph() {
     return this.graph.nodes.length > 0;
   }
 
-  /** The names of the diagnostics that the user can turn on and off */
-  get choices() {
-    return Object.keys(this.tlvs).filter(name => !FIXED_TLVS.includes(name));
+  isOpen(section) {
+    return this.#openSections.has(section);
   }
 
-  get requestedTypes() {
-    return Object.keys(this.tlvs).filter(name => this.tlvs[name].isShown);
+  /** Opens or closes a section, for every router. */
+  toggle(section, isOpen) {
+    if (isOpen) {
+      this.#openSections.add(section);
+      // A section that failed gets another try
+      if (this.selected?.sections?.[section]?.error) {
+        delete this.selected.sections[section];
+      }
+    } else {
+      this.#openSections.delete(section);
+    }
+    this.#onChange();
+    return this.#loadSections();
   }
 
-  #loadSelection() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      for (const name of this.choices) {
-        if (Object.hasOwn(saved, name) && typeof saved[name] === 'boolean') {
-          this.tlvs[name].isShown = saved[name];
+  select(node) {
+    this.selected = node;
+    this.#onChange();
+    return this.#loadSections();
+  }
+
+  /** Requests the open sections of the selected router, one at a time like the routers in #load. */
+  async #loadSections() {
+    // The loop that runs finds what was opened or selected since
+    if (this.#isLoadingSections) {
+      return;
+    }
+    this.#isLoadingSections = true;
+    for (;;) {
+      const {signal} = this.#refresh;
+      const node = this.selected;
+      const section = [...this.#openSections].find(name => !node?.sections?.[name]);
+      if (!section || !node?.extAddress || this.isLoading || signal.aborted) {
+        break;
+      }
+      node.sections = {...node.sections, [section]: {isLoading: true}};
+      this.#onChange();
+      const types = SECTIONS[section].filter(name => !GRAPH_TLVS.includes(name));
+      try {
+        const [entry] = await this.#diagnose(node.extAddress, ['extAddress', ...types], signal);
+        for (const type of types) {
+          node[type] = entry[type];
+        }
+        node.sections[section] = {};
+      } catch (error) {
+        if (signal.aborted) {
+          delete node.sections[section];
+        } else {
+          node.sections[section] = {error: error.message};
         }
       }
-    } catch (error) {
-      console.warn(`Failed to load TLV selection from localStorage: ${error.message}`);
+      this.#onChange();
     }
-  }
-
-  show(name, isShown) {
-    this.tlvs[name].isShown = isShown;
-    try {
-      const selection = Object.fromEntries(this.choices.map(choice => [choice, this.tlvs[choice].isShown]));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
-    } catch (error) {
-      console.warn(`Failed to save TLV selection to localStorage: ${error.message}`);
-    }
+    this.#isLoadingSections = false;
   }
 
   sleep(ms) {
@@ -320,8 +329,8 @@ export class Topology {
   }
 
   /** The diagnostics of one router. */
-  async #diagnose(destination, signal) {
-    const attributes = {destination, types: this.requestedTypes, timeout: 10};
+  async #diagnose(destination, types, signal) {
+    const attributes = {destination, types, timeout: 10};
     const ids = await this.#run('getNetworkDiagnosticTask', attributes, DIAGNOSTIC_DELAY_MS, signal);
     if (ids.length) {
       const entries = [];
@@ -403,6 +412,7 @@ export class Topology {
     }
     this.isLoading = false;
     this.#onChange();
+    this.#loadSections();
   }
 
   /** Stops a refresh that still runs. */
@@ -434,7 +444,7 @@ export class Topology {
     // One at a time: the border router runs one diagnostic task, and the time of a queued one runs from its request
     const entries = [];
     for (const address of addresses.values()) {
-      await this.#diagnose(address, signal).then(found => entries.push(...found), error => {
+      await this.#diagnose(address, GRAPH_TLVS, signal).then(found => entries.push(...found), error => {
         signal.throwIfAborted();
         warnings.push(`Router ${address}: ${error.message}`);
       });

@@ -29,24 +29,12 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 
-import {buildGraph, dedupe, frameErrorRate, toHex, Topology} from '../../src/web/web-service/frontend/src/topology.js';
+import {buildGraph, dedupe, frameErrorRate, SECTIONS, toHex, Topology} from '../../src/web/web-service/frontend/src/topology.js';
 import {validate} from '../../src/web/web-service/frontend/src/validate.js';
 
 const REPO_ROOT = new URL('../../', import.meta.url);
 const NAMES_HPP = new URL('src/rest/names.hpp', REPO_ROOT);
 const DIAG_TYPES_HPP = new URL('src/rest/diagnostic_types.hpp', REPO_ROOT);
-
-function createLocalStorageMock(initialEntries) {
-    const store = new Map(Object.entries(initialEntries || {}));
-    return {
-        getItem(key) {
-            return store.has(key) ? store.get(key) : null;
-        },
-        setItem(key, value) {
-            store.set(key, String(value));
-        },
-    };
-}
 
 /**
  * A Topology on top of a mock REST API. A handler returns `{data}`, or rejects with `{status, data}`: a status that
@@ -58,10 +46,6 @@ function createHarness(options) {
     const httpCalls = [];
     let changeCount = 0;
 
-    Object.defineProperty(globalThis, 'localStorage', {
-        value: opts.localStorage || createLocalStorageMock(),
-        configurable: true,
-    });
     globalThis.location = opts.location || {protocol: 'http:', hostname: 'localhost', host: 'localhost:8080'};
     globalThis.fetch = async (url, init) => {
         const method = (init.method || 'GET').toLowerCase();
@@ -796,62 +780,72 @@ async function testReEntrantRefreshesCancelAndDiscoveryFailure() {
     assert(panelHarness.topology.status.warnings.some((w) => w.includes('discovery')));
 }
 
-function testLocalStorageTlvPersistenceAndWhitelist() {
-    const storageKey = 'otbr.web.topology.tlvSelection';
-    const storage = createLocalStorageMock({
-        [storageKey]: JSON.stringify({
-            vendorName: true,
-            vendorModel: true,
-            route: false,
-            eui: true,
-            threadVersion: true,
-            eui64: true,
-            version: true,
-            bogusKey: true,
-            extAddress: false,
-            rloc16: false,
-            mode: 'not-a-boolean',
-        }),
+async function testSectionsLoadWhenOpened() {
+    const requests = [];
+    let active = 0;
+    let isFailing = false;
+    const { topology } = createHarness({
+        http: {
+            get(url) {
+                if (url.endsWith('/api/node')) {
+                    return { data: { rloc16: '0x0400', leaderData: { leaderRouterId: 1 } } };
+                }
+                if (url.endsWith('/api/devices')) {
+                    return { data: [{ extAddress: 'a1', role: 'leader' }, { extAddress: 'a2', role: 'router' }] };
+                }
+                const id = url.split('/').at(-1);
+                if (url.includes('/api/actions/')) {
+                    active -= 1;
+                    const attributes = { status: isFailing ? 'failed' : 'completed' };
+                    return { data: { data: { attributes, relationships: { result: { data: { id } } } } } };
+                }
+                const { destination, types } = requests[id];
+                const index = destination === 'a1' ? 1 : 2;
+                const entry = makeDiagEntry(destination, `0x0${index * 4}00`, index);
+                return { data: { ...entry, ...(types.includes('macCounters') && { macCounters: { n: index } }) } };
+            },
+            post(url, body) {
+                active += 1;
+                assert.strictEqual(active, 1, 'Sections must be requested one at a time');
+                requests.push(body.data[0].attributes);
+                return { data: { data: [{ id: String(requests.length - 1) }] } };
+            },
+        },
     });
 
-    const h1 = createHarness({ localStorage: storage });
-    assert.strictEqual(h1.topology.tlvs.vendorName.isShown, true);
-    assert.strictEqual(h1.topology.tlvs.vendorModel.isShown, true);
-    assert.strictEqual(h1.topology.tlvs.route.isShown, false);
-    assert.strictEqual(h1.topology.tlvs.eui.isShown, true);
-    assert.strictEqual(h1.topology.tlvs.threadVersion.isShown, true);
-    assert.strictEqual(h1.topology.tlvs.extAddress.isShown, true, 'Core extAddress must stay enabled');
-    assert.strictEqual(h1.topology.tlvs.rloc16.isShown, true, 'Core rloc16 must stay enabled');
-    assert.strictEqual(h1.topology.tlvs.mode.isShown, false, 'Non-boolean saved value must be ignored');
-    assert.strictEqual('eui64' in h1.topology.tlvs, false, 'Stale eui64 key must be ignored');
-    assert.strictEqual('version' in h1.topology.tlvs, false, 'Stale version key must be ignored');
-    assert.strictEqual('bogusKey' in h1.topology.tlvs, false, 'Unknown key must be ignored');
+    await topology.refresh();
+    const graphTypes = ['extAddress', 'rloc16', 'routerNeighbors', 'route', 'childTable'];
+    assert.deepStrictEqual(requests.map(({ types }) => types), [graphTypes, graphTypes]);
 
-    h1.topology.show('connectivity', true);
-    const types = h1.topology.requestedTypes;
-    assert(types.includes('vendorName'));
-    assert(types.includes('eui'));
-    assert(types.includes('threadVersion'));
-    assert(types.includes('connectivity'));
-    assert(!types.includes('route'));
-    assert(!types.includes('eui64'), 'Invalid key eui64 must never be sent');
-    assert(!types.includes('version'), 'Invalid key version must never be sent');
+    const [first, second] = topology.graph.nodes;
+    const done = topology.toggle('Counters', true);
+    topology.toggle('Children', true);
+    await done;
+    assert.deepStrictEqual(requests.slice(2).map(({ types }) => types), [
+        ['extAddress', 'macCounters', 'mleCounters'],
+        ['extAddress', 'children', 'childIpv6Addresses', 'maxChildTimeout'],
+    ]);
+    assert.deepStrictEqual(first.macCounters, { n: 1 });
 
-    const h2 = createHarness({ localStorage: storage });
-    assert.strictEqual(h2.topology.tlvs.connectivity.isShown, true, 'Saved selection must persist across reload');
-    assert.strictEqual(h2.topology.tlvs.route.isShown, false);
+    await topology.toggle('Children', false);
+    await topology.select(second);
+    assert.deepStrictEqual(second.macCounters, { n: 2 }, 'An open section must load for a newly selected router');
+    assert.strictEqual(requests.length, 5);
+    await topology.select(first);
+    assert.strictEqual(requests.length, 5, 'A loaded section must not be requested again');
 
-    const corruptStorage = createLocalStorageMock({ [storageKey]: '{invalid json' });
-    const h3 = createHarness({ localStorage: corruptStorage });
-    assert.strictEqual(h3.topology.tlvs.route.isShown, true);
+    isFailing = true;
+    await topology.toggle('Device', true);
+    assert.strictEqual(first.sections.Device.error, 'action failed');
+    isFailing = false;
+    await topology.toggle('Device', false);
+    await topology.toggle('Device', true);
+    assert.deepStrictEqual(first.sections.Device, {}, 'Opening a failed section again must retry');
 
-    const throwingStorage = {
-        getItem() { throw new Error('SecurityError'); },
-        setItem() { throw new Error('QuotaExceededError'); },
-    };
-    const h4 = createHarness({ localStorage: throwingStorage });
-    h4.topology.show('route', true);
-    assert.strictEqual(h4.topology.tlvs.route.isShown, true);
+    const count = requests.length;
+    topology.cancel();
+    await topology.toggle('Routing', true);
+    assert.strictEqual(requests.length, count, 'Nothing must be requested after the page was left');
 }
 
 function testTlvsMatchRestBackend() {
@@ -875,9 +869,7 @@ function testTlvsMatchRestBackend() {
         backendDiagKeys.add(keyName);
     }
 
-    const { topology } = createHarness();
-    assert(topology.choices.length > 0, 'Expected TLV checkboxes');
-    for (const key of Object.keys(topology.tlvs)) {
+    for (const key of Object.values(SECTIONS).flat()) {
         assert(backendDiagKeys.has(key), `TLV '${key}' not accepted by backend DiagnosticTypes`);
     }
 }
@@ -951,7 +943,7 @@ async function main() {
         ['missing result relationship fallback uses JSON:API timestamps', testMissingResultRelationshipFallbackUsesJsonApiTimestamps],
         ['partial/custom TLV graph, leader transition & basic info', testPartialAndCustomTlvGraphLeaderTransitionAndBasicInfo],
         ['re-entrant refreshes, cancel & discovery failure', testReEntrantRefreshesCancelAndDiscoveryFailure],
-        ['localStorage TLV persistence & whitelist', testLocalStorageTlvPersistenceAndWhitelist],
+        ['sections load when opened', testSectionsLoadWhenOpened],
         ['TLVs match REST DiagnosticTypes', testTlvsMatchRestBackend],
         ['REST API address', testRestApiAddress],
         ['validation of the forms', testValidation],
